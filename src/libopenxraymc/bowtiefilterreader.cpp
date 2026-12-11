@@ -37,7 +37,7 @@ QJsonDocument readJsonFile(const QString& path)
 
     QFile fil(path);
     if (!fil.open(QIODevice::ReadOnly)) {
-        return QJsonDocument {};
+        return QJsonDocument { };
     }
 
     auto txt = fil.readAll();
@@ -48,18 +48,28 @@ QJsonDocument readJsonFile(const QString& path)
     return doc;
 }
 
+BowtieFilter flatFilter()
+{
+    std::vector<std::pair<double, double>> data(30);
+    for (int i = 0; i < data.size(); ++i) {
+        data[i].first = i * 45.0 * 3.14 / 180.0 / 30.0;
+        data[i].second = 1.0;
+    }
+    return BowtieFilter { data };
+}
+
 QMap<QString, BowtieFilter> getFilters(const QJsonDocument& doc)
 {
     if (doc.isEmpty())
-        return QMap<QString, BowtieFilter> {};
+        return QMap<QString, BowtieFilter> { };
     if (!doc.isObject())
-        return QMap<QString, BowtieFilter> {};
+        return QMap<QString, BowtieFilter> { };
 
     auto json = doc.object();
     if (!json.contains("filters"))
-        return QMap<QString, BowtieFilter> {};
+        return QMap<QString, BowtieFilter> { };
     if (!json["filters"].isArray())
-        return QMap<QString, BowtieFilter> {};
+        return QMap<QString, BowtieFilter> { };
 
     QMap<QString, BowtieFilter> res;
 
@@ -93,6 +103,7 @@ QMap<QString, BowtieFilter> getFilters(const QJsonDocument& doc)
             }
         }
     }
+    res["None"] = flatFilter();
     return res;
 }
 
